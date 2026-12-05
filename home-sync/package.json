@@ -1,0 +1,13 @@
+{
+  "name": "home-sync",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/mock_test.js",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev --test-scheduled"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+wrangler.toml
+.wrangler/
+.dev.vars
+.env
+dist/
+build/
+*.shortcut
+.DS_Store

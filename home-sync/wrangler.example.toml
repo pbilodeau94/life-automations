@@ -1,0 +1,26 @@
+# Copy to wrangler.toml (which is gitignored) and fill in the KV namespace id.
+name = "home-sync"
+main = "src/index.js"
+compatibility_date = "2026-11-30"
+workers_dev = true
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+# npx wrangler kv namespace create STATE   -> paste the id it prints
+[[kv_namespaces]]
+binding = "STATE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+# "1" lets the cron run jobs. "0" pauses everything.
+SYNC_ENABLED = "1"
+# Jobs allowed to write. Everything else runs in preview (reads, logs, writes nothing).
+# Start empty, check /log?job=NAME, then add jobs one at a time. "all" makes every job live.
+LIVE_JOBS = ""
+
+# Secrets, set with `npx wrangler secret put NAME`, never stored here:
+# NOTION_TOKEN, TODOIST_TOKEN, SETUP_KEY, INTERVIEW_TOKEN
+
+[observability]
+enabled = true
