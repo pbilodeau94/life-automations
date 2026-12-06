@@ -54,7 +54,7 @@ const env = {
   NOTION_TOKEN: "x", TODOIST_TOKEN: "x", INTERVALS_API_KEY: "x", HEVY_API_KEY: "x", SETUP_KEY: "k", SYNC_ENABLED: "1",
   STATE: { get: async (k) => kv.get(k) ?? null, put: async (k, v) => kv.set(k, v), delete: async (k) => kv.delete(k) },
 };
-const w = (await import("../src/worker.js")).default;
+const w = (await import("../src/app.js")).default;
 const go = async (path) => (await w.fetch(new Request(`https://x${path}${path.includes("?") ? "&" : "?"}key=k`), env, { waitUntil() {} })).text();
 let failed = 0;
 const check = (name, ok, text) => { if (!ok) failed++; console.log(`---- ${name} ${ok ? "ok" : "FAILED"}\n${text.trim()}`); };

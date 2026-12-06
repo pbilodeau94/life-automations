@@ -6,6 +6,33 @@
 // https://www.notion.so/yourname/0123456789abcdef0123456789abcdef?v=...
 // Share every database below with your Notion integration (... menu > Connections).
 
+// ---------------------------------------------------------------- features
+// Turn on the features you want (true) and off the ones you don't (false), or run
+// `npm run setup` to pick them interactively. Turned-off jobs never run and need no setup.
+// `npm run check` lists what each turned-on feature still needs.
+export const FEATURES = {
+  // Journal
+  "evening-interview": true,
+  "journal-autotitle": true,
+  "weekly-digest": true,
+  // Goals
+  "yearly-goals": true,
+  // Books and movies
+  "letterboxd": true,
+  "media-charts": true,
+  // Wine and whisky
+  "wine-cellar": true,
+  "wine-quarter": true,
+  "wine-charts": true,
+  "wine-watch": true,
+  "whisky-watch": true,
+  // Home
+  "meal-plan": true,
+  "trip-dining": true,
+  "pantry-categorizer": true,
+  "shopping": true,
+};
+
 // IANA time zone used for "today", job times and journal dates.
 export const TZ = "America/New_York";
 

@@ -1,8 +1,8 @@
 # life-automations
 
-My personal operating system, built on Notion. Notion is the hub where everything lands and where I edit things by hand; Todoist holds the to-dos; a handful of services feed in the data I already create (rides, lifts, films, wine, an evening journal on my watch). Two Cloudflare Workers move the data around on a schedule and through webhooks. No server, no laptop that must stay on, no LLM in the loop.
+My personal operating system, built on Notion. Notion is the hub where everything lands and where I edit things by hand; Todoist holds the to-dos; a handful of services feed in the data I already create (rides, lifts, films, books, wine, an evening journal on my watch). Two small programs move the data around on a schedule and through webhooks. I run them on Cloudflare Workers (Workers Paid, $5 a month); they also run as plain scheduled tasks on any machine. No LLM in the loop.
 
-This repo is the whole system, cleaned up as a template: every ID and preference lives in one `config.js` per worker, and the code is the same code I run.
+This repo is the whole system, cleaned up as a template: every ID and preference lives in one `config.js` per worker, the code is the same code I run, and you switch on only the features you want.
 
 ## The system
 
@@ -20,7 +20,7 @@ flowchart LR
     Watch[Apple Watch<br/>Shortcut]
   end
 
-  subgraph CF[Cloudflare Workers]
+  subgraph CF[Cloudflare Workers or scheduled tasks]
     TW[training-worker]
     HS[home-sync]
   end
@@ -102,27 +102,59 @@ flowchart LR
 - **Idempotent.** Re-running a job, or two runs overlapping, never creates duplicates.
 - **Webhooks over polling** where a service offers them.
 - **Rules, not prompts.** Every decision is plain code you can read.
-- **Secrets stay in Cloudflare.** Tokens are Worker secrets, never in the repo or the logs.
+- **Secrets stay out of the repo.** Tokens are Worker secrets (or a local `.env` for scheduled tasks), never in the code or the logs.
+
+## Pick your features
+
+Every feature is a switch in `config.js`. Run `npm run setup` in a folder to tick the ones you want; it saves your choices and then lists exactly which Notion databases, secrets and settings those features need (`npm run check` shows that list again any time). Features you leave off never run and need no setup.
+
+**Training** (`training-worker`, the Notion to Todoist sync is always on)
+- [ ] Intervals.icu planned rides and recovery checks
+- [ ] Strava webhook check-off
+- [ ] Sunday planner
+- [ ] Hevy double progression
+- [ ] Hevy workouts mark lifts Done
+
+**Everything else** (`home-sync`)
+- [ ] Journal: evening watch interview, journal auto-titles, Sunday week in review
+- [ ] Goals: Yearly Goals progress bars and counts
+- [ ] Books and movies: Letterboxd mirror, media dashboard
+- [ ] Wine and whisky: CellarTracker mirror, quarterly report, wine dashboard, wine and whisky shop watches
+- [ ] Home: meal plan, trip dining shortlists, pantry categories, shopping list sync
+
+## Ways to run it
+
+| | How | Good for |
+| --- | --- | --- |
+| **Cloudflare Workers** (what I use) | `npx wrangler deploy`; crons and KV storage built in | everything, including the webhooks (Strava) and the watch interview, which need a public URL. Workers Paid ($5 a month) is recommended: the bigger home-sync jobs exceed the free plan's per-run limits. |
+| **Scheduled task** on any machine | `npm run due` (home-sync) and `npm run tick` (training) from cron, launchd, Task Scheduler, a Claude scheduled task, or a CI schedule; state is a JSON file | no Cloudflare account. Run them as often as you like: a missed slot is caught up on the next run. |
+| **Your own server** | `npm run serve` in each folder, behind a reverse proxy or tunnel | the HTTP parts (Strava webhook, watch interview) without Cloudflare |
+
+The same code runs in all three: the Cloudflare entry point and the Node runner (`runner/run.js`) both call one `src/app.js`.
 
 ## Use it yourself
-
-Pick the parts you want; every job works on its own.
 
 | Folder | Contents |
 | --- | --- |
 | [`training-worker/`](training-worker/) | Notion training plan, Todoist, Intervals.icu, Strava webhook, Sunday planner, Hevy progression |
-| [`home-sync/`](home-sync/) | 15 jobs on one cron: journal and watch interview, goals, weekly digest, Letterboxd, media and wine charts, CellarTracker, wine and whisky watches, meal plan, trip dining, pantry, shopping |
+| [`home-sync/`](home-sync/) | 15 jobs: journal and watch interview, goals, weekly digest, Letterboxd, media and wine charts, CellarTracker, wine and whisky watches, meal plan, trip dining, pantry, shopping |
 | [`home-sync/dashboards/`](home-sync/dashboards/) | the chart pages embedded in Notion (open `media.html` or `wine.html` to see them with sample data) |
 
-You need a free Cloudflare account (home-sync's 15 jobs fit best on Workers Paid, $5 a month, because of per-run limits), Node.js 18+, a Notion integration token, and a Todoist token; the other services only for the jobs that use them. Each folder's README has the Notion schemas, deploy steps and secrets.
+You need Node.js 18+, a Notion integration token and a Todoist token, plus accounts only for the services your features use. Each folder's README has the Notion schemas, the deploy steps and the secrets.
 
 ```bash
 git clone https://github.com/pbilodeau94/life-automations.git
 cd life-automations/home-sync            # or training-worker
 npm install
-cp wrangler.example.toml wrangler.toml   # then follow that folder's README
+npm run setup                            # tick features; lists what they need
 npm test                                 # offline smoke tests against fake APIs
+
+# Cloudflare
+cp wrangler.example.toml wrangler.toml   # add your KV namespace id
 npx wrangler deploy
+
+# or as a scheduled task: put secrets in .env, then run every 5 to 60 minutes
+npm run due                              # training-worker: npm run tick
 ```
 
 These are personal tools shared as a template, not a product. Services change their APIs and pages; when something breaks, the `/status` and `/log` routes usually say why. Built with Claude.

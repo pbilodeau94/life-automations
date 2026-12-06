@@ -2,6 +2,16 @@
 // yours, so this is the only file you should need to edit. Tokens go in Cloudflare
 // with `wrangler secret put` (see the README), never here.
 
+// ---------- features ----------
+// Turn on what you want. The Notion to Todoist sync is the core and always runs.
+export const FEATURES = {
+  intervals: true,    // rides become planned workouts on Intervals.icu; its activities and wellness are read
+  strava: true,       // Strava webhook checks sessions off the moment you upload
+  planner: true,      // Sunday planner adds next week's sessions from WEEK below
+  progression: true,  // Hevy double progression after each logged lift
+  hevyCheckoff: true, // Hevy workouts mark lift sessions Done
+};
+
 // IANA time zone for "today", session times and the planner.
 export const TZ = "America/New_York";
 

@@ -1,6 +1,6 @@
 # training-worker
 
-One Cloudflare Worker for a training plan that lives in Notion.
+A training plan that lives in Notion, kept in sync by one small program. It runs on a Cloudflare Worker or as a scheduled task on any machine. Turn features on and off in `FEATURES` in `src/config.js`, or run `npm run setup` to tick them; the Notion to Todoist sync always runs.
 
 - **Sync (every 15 minutes).** Each row of a Notion "Training Schedule" database becomes one Todoist task, and each ride also becomes a planned workout on Intervals.icu (which can push it to Garmin, Wahoo, Zwift and so on). Edit a session in Notion and the task and the ride move with it. Drag a task to another day in Todoist and Notion follows. Check a task off and the row becomes Done; delete it and the row becomes Skipped.
 - **Automatic check-off.** When a ride (or a Hevy lift, which Hevy posts to Strava) is uploaded, Strava's webhook calls the worker, which marks the matching Planned row Done and closes its task. Intervals.icu activities and Hevy workouts are also checked on every sync, so nothing depends on the webhook alone.
@@ -61,6 +61,12 @@ Set each with `npx wrangler secret put NAME` (it prompts; nothing lands in your 
 1. In your Strava API application, set **Authorization Callback Domain** to `training-worker.<you>.workers.dev`.
 2. Open `https://training-worker.<you>.workers.dev/auth?key=SETUP_KEY` and approve.
 3. Open `https://training-worker.<you>.workers.dev/subscribe?key=SETUP_KEY` once. Strava will now notify the worker on every upload.
+
+## Run as a scheduled task instead
+
+Put the secrets in a `.env` file next to `package.json` (`NOTION_TOKEN=...`, one per line), then schedule `npm run tick` every 15 minutes or so (cron, launchd, a Claude scheduled task). A tick runs the sync, Hevy progression, and on Sunday evenings the planner (it never plans a week twice). Also available: `npm run sync`, `node runner/run.js plan --dry`, `node runner/run.js progress --dry`, and `npm run serve` for the HTTP routes. State goes to `.state/training.json` (or `STATE_FILE`).
+
+The Strava webhook needs a public URL, so as a plain scheduled task turn `strava` off; Intervals.icu activities and Hevy workouts still check sessions off on every sync.
 
 ## Routes
 

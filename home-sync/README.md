@@ -1,6 +1,6 @@
 # home-sync
 
-A small job runner on one Cloudflare Worker. A cron fires every 5 minutes and runs whichever jobs are due at the times in `src/config.js`. Every job starts in **preview**: it reads everything and logs what it would write, but writes nothing, until you add it to `LIVE_JOBS`.
+A small job runner for Notion and Todoist. It runs on a Cloudflare Worker (a cron every 5 minutes) or as a scheduled task on any machine, and runs whichever jobs are due at the times in `src/config.js`. Turn features on and off in `FEATURES` in `src/config.js`, or run `npm run setup` to tick them; `npm run check` lists what the turned-on features still need. Every job starts in **preview**: it reads everything and logs what it would write, but writes nothing, until you add it to `LIVE_JOBS`.
 
 | Job | What it does | Needs |
 | --- | --- | --- |
@@ -97,7 +97,7 @@ Secrets, each with `npx wrangler secret put NAME`:
 | `GITHUB_GIST_TOKEN` | only for the chart jobs: a fine-grained GitHub token with Gists read and write |
 | `CT_USERNAME`, `CT_PASSWORD` | only for the wine jobs: your CellarTracker login (used for its CSV export) |
 
-home-sync makes more requests per run than the Workers free plan allows for the bigger jobs (wine, whisky, letterboxd backfills), so plan on Workers Paid ($5 a month) if you run them.
+On Cloudflare, plan on Workers Paid ($5 a month): the bigger jobs (wine, whisky, Letterboxd backfills) make more requests per run than the free plan allows.
 
 ## 3. Go live one job at a time
 
@@ -126,6 +126,24 @@ open "build/Evening interview.shortcut"      # click Add Shortcut
 
 It syncs to iPhone and Watch through iCloud (on the iPhone: Shortcuts, long-press it, Details, Show on Apple Watch). Each question is a two-item menu, Answer (starts dictation) or Skip, because the Watch shows a menu's prompt but hides Ask for Input prompts. Answers given before 4 AM count for the previous day, and a retried submit is not saved twice. The built file contains your token, so do not share or commit it (`build/` is gitignored). If you rotate `INTERVIEW_TOKEN`, rebuild the Shortcut.
 
+## Run as a scheduled task instead
+
+No Cloudflare needed. Put the secrets in a `.env` file next to `package.json` (`NOTION_TOKEN=...`, one per line, plus `LIVE_JOBS=...`), then schedule:
+
+```bash
+npm run due              # runs every job whose time came up since the last run
+npm run job -- letterboxd   # one job now (add --force to skip a date gate)
+npm run serve            # HTTP routes (/status, /log, /run, the watch interview) on port 8787
+```
+
+Run `npm run due` as often as suits you (every 5 minutes, hourly, or daily): jobs whose slot passed since the last run are caught up, in time order. State that Cloudflare keeps in KV goes to `.state/home-sync.json` (or `STATE_FILE`). Examples:
+
+- cron: `*/10 * * * * cd /path/to/home-sync && npm run due >> sync.log 2>&1`
+- macOS launchd: a LaunchAgent with `StartInterval` 600 running the same command
+- a Claude scheduled task: "In /path/to/home-sync run `npm run due` and tell me about any line with FAILED"
+
+The evening interview needs a URL the phone can reach, so in this mode run `npm run serve` behind a tunnel or reverse proxy, or keep that one feature on Cloudflare.
+
 ## 5. Dashboards in Notion
 
 The chart jobs write `data.json` to a gist. `dashboards/media.html` and `dashboards/wine.html` read it: host the `dashboards` folder anywhere static (GitHub Pages, Cloudflare Pages), then in Notion type `/embed` and paste `https://<your-host>/media.html?gist=<github-user>/<gist-id>`. Opened without `?gist=`, the pages show sample data.
@@ -136,4 +154,4 @@ The chart jobs write `data.json` to a gist. `dashboards/media.html` and `dashboa
 
 ## Adding a job
 
-Write `src/jobs/my_job.js` exporting `async function run({ env, nc, log, dryRun, force })` that returns 0 on success. `nc` is a Notion client whose writes are skipped and logged in preview. Add it to `MODULES` in `src/index.js` and give it times in `SCHEDULE` in `src/config.js`.
+Write `src/jobs/my_job.js` exporting `async function run({ env, nc, log, dryRun, force })` that returns 0 on success. `nc` is a Notion client whose writes are skipped and logged in preview. Add it to `MODULES` in `src/app.js` and give it times in `SCHEDULE` in `src/config.js`.

@@ -5,7 +5,12 @@
   "scripts": {
     "test": "node test/mock_test.js",
     "deploy": "wrangler deploy",
-    "dev": "wrangler dev --test-scheduled"
+    "dev": "wrangler dev --test-scheduled",
+    "sync": "node runner/run.js sync",
+    "tick": "node runner/run.js tick",
+    "serve": "node runner/run.js serve",
+    "setup": "node tools/setup.js",
+    "check": "node tools/setup.js check"
   },
   "devDependencies": {
     "wrangler": "^4"
