@@ -16,7 +16,62 @@ export const NOTION = {
   PANTRY_DB: "REPLACE_WITH_PANTRY_DATABASE_ID",             // shopping (restock), pantry-categorizer
   MOVIES_DB: "REPLACE_WITH_MOVIES_DATABASE_ID",             // letterboxd
   TRAVEL_DB: "REPLACE_WITH_TRAVEL_DATABASE_ID",             // trip-dining
-  RESTAURANTS_DB: "REPLACE_WITH_RESTAURANTS_DATABASE_ID",   // trip-dining
+  RESTAURANTS_DB: "REPLACE_WITH_RESTAURANTS_DATABASE_ID",   // trip-dining, meal-plan
+  READING_DB: "REPLACE_WITH_READING_LIST_DATABASE_ID",      // media-charts, yearly-goals, weekly-digest
+  GOALS_PAGE: "REPLACE_WITH_YEARLY_GOALS_PAGE_ID",          // yearly-goals (a page, not a database)
+  BUY_DB: "REPLACE_WITH_WANT_TO_BUY_DATABASE_ID",           // yearly-goals
+  CALENDAR_DB: "REPLACE_WITH_CALENDAR_DATABASE_ID",         // weekly-digest, meal-plan
+  MEAL_DB: "REPLACE_WITH_MEAL_PLAN_DATABASE_ID",            // meal-plan
+  TASTINGS_DB: "REPLACE_WITH_TASTINGS_DATABASE_ID",         // weekly-digest (optional)
+  WINE_PAGE: "REPLACE_WITH_WINE_CELLAR_PAGE_ID",            // wine-cellar, wine-quarter (a page)
+  WINE_CELLAR_DB: "REPLACE_WITH_WINE_CELLAR_DATABASE_ID",   // wine-cellar
+  WINE_WISHLIST_DB: "REPLACE_WITH_WINE_WISHLIST_DATABASE_ID", // wine-cellar
+  WINE_LOG_DB: "REPLACE_WITH_WINE_LOG_DATABASE_ID",         // wine-cellar, wine-quarter, weekly-digest
+  WINE_PURCHASES_DB: "REPLACE_WITH_WINE_PURCHASES_DATABASE_ID", // wine-cellar
+  WINE_FINDS_DB: "REPLACE_WITH_WINE_FINDS_DATABASE_ID",     // wine-watch
+  WHISKY_FINDS_DB: "REPLACE_WITH_WHISKY_FINDS_DATABASE_ID", // whisky-watch
+};
+
+// GitHub gists that hold dashboard data (data.json), read by the chart pages in
+// /dashboards. Create a gist with a file named data.json, put its id here.
+export const GISTS = {
+  MEDIA: "REPLACE_WITH_MEDIA_GIST_ID",  // media-charts
+  WINE: "REPLACE_WITH_WINE_GIST_ID",    // wine-charts
+};
+
+// Yearly goals: books you aim to finish this year (media-charts, yearly-goals).
+export const BOOK_GOAL = 12;
+// Yearly goals page: the five areas with a progress bar each (see README).
+export const GOAL_SECTIONS = ["Career", "Finances", "Health", "Relationships", "Learning"];
+
+// Meal plan: who eats at home. key = the option in the Meal Plan "Home" multi-select;
+// names = how that person appears in calendar event titles.
+export const HOUSEHOLD = [
+  { key: "A", names: ["Alex"] },
+  { key: "B", names: ["Sam"] },
+];
+// Calendar words that mean the event is work (attributed to the first person only).
+export const WORK_WORDS = ["work", "department", "faculty", "conference", "symposium", "office"];
+// Home airport (IATA) and words for your home city, to spot a flight that skips dinner.
+export const HOME_AIRPORT = "BOS";
+export const HOME_CITY_WORDS = ["boston", "south station", "back bay"];
+
+// Wine and whisky watches: shops to scan. Adapters live in src/shops.js; the three
+// included are Massachusetts retailers with public product feeds. Replace them with yours.
+export const SHOPS = ["norfolk", "gordons", "federal"];
+// Whisky watch preferences.
+export const WHISKY = {
+  PRICE_CAP: 260,           // max bottle price
+  MIN_RATING: 85,           // community average rating (0-100)
+  MIN_RATINGS: 5,           // at least this many ratings
+  NO_AMERICAN: true,        // skip bourbon, rye and other American whiskey
+  OWNED: [],                // bottles you already own (lowercase name fragments)
+  WANT_DISTILLERIES: [],    // distilleries you want to try (flagged in the notes)
+  PROFILE: {                // taste buckets, matched on the name; picks favour these
+    peated: ["ardbeg", "laphroaig", "lagavulin", "caol ila", "bowmore", "octomore", "port charlotte", "kilchoman", "talisker", "springbank", "peat"],
+    sherried: ["glendronach", "glenfarclas", "a'bunadh", "glenallachie", "tamdhu", "benriach", "mortlach", "oloroso", "pedro ximenez", "sherry"],
+    japanese: ["yamazaki", "hakushu", "hibiki", "nikka", "yoichi", "miyagikyo", "chichibu", "mars "],
+  },
 };
 
 // Todoist project the shopping list mirrors to (created if missing).
@@ -57,4 +112,14 @@ export const SCHEDULE = {
   "pantry-categorizer": { times: [[9, 10]] },
   "shopping": { times: range(7, 22).map((h) => [h, 0]) },
   "trip-dining": { times: [[9, 15]], days: [1] },
+  "yearly-goals": { times: [[9, 5]] },
+  "media-charts": { times: [[9, 45]] },
+  "weekly-digest": { times: [[18, 30]], days: [0] },
+  "meal-plan": { times: [[9, 20]] },
+  // CellarTracker: wine-cellar downloads the exports into KV; the other wine jobs read them.
+  "wine-cellar": { times: [[8, 55]] },
+  "wine-quarter": { times: [[9, 35]] },
+  "wine-charts": { times: [[9, 40]] },
+  "whisky-watch": { times: [[9, 10]], days: [6] },
+  "wine-watch": { times: [[9, 25]], days: [6] },
 };

@@ -357,3 +357,75 @@ export class Todoist {
 export function fold(s) {
   return String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 }
+
+// ---------------------------------------------------------------- CSV + CellarTracker
+
+/** RFC 4180 CSV into an array of row objects keyed by the header. */
+export function parseCsv(text) {
+  const rows = [];
+  let row = [], field = "", q = false;
+  const s = String(text || "").replace(/^﻿/, "");
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) {
+      if (c === '"') { if (s[i + 1] === '"') { field += '"'; i++; } else q = false; }
+      else field += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && s[i + 1] === "\n") i++;
+      row.push(field); field = "";
+      if (row.length > 1 || row[0] !== "") rows.push(row);
+      row = [];
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); if (row.length > 1 || row[0] !== "") rows.push(row); }
+  if (!rows.length) return [];
+  const head = rows[0].map((h) => h.trim());
+  return rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
+}
+
+const CP1252 = { 0x80: 0x20ac, 0x82: 0x201a, 0x83: 0x192, 0x84: 0x201e, 0x85: 0x2026, 0x86: 0x2020, 0x87: 0x2021, 0x88: 0x2c6, 0x89: 0x2030, 0x8a: 0x160, 0x8b: 0x2039, 0x8c: 0x152, 0x8e: 0x17d, 0x91: 0x2018, 0x92: 0x2019, 0x93: 0x201c, 0x94: 0x201d, 0x95: 0x2022, 0x96: 0x2013, 0x97: 0x2014, 0x98: 0x2dc, 0x99: 0x2122, 0x9a: 0x161, 0x9b: 0x203a, 0x9c: 0x153, 0x9e: 0x17e, 0x9f: 0x178 };
+export function decodeCp1252(bytes) {
+  let out = "";
+  for (const b of bytes) out += String.fromCharCode(b >= 0x80 && b <= 0x9f ? (CP1252[b] || b) : b);
+  return out;
+}
+
+export const CT_TABLES = [
+  ["List", { Table: "List", Location: "1" }],
+  ["Tag", { Table: "Tag" }],
+  ["Consumed", { Table: "Consumed" }],
+  ["Notes", { Table: "Notes" }],
+  ["Purchase", { Table: "Purchase" }],
+  ["Availability", { Table: "Availability" }],
+  ["Bottles", { Table: "Bottles" }],
+];
+
+/** Download one CellarTracker table. Errors never carry the URL or the login. */
+export async function fetchCtTable(env, params) {
+  const table = params.Table;
+  if (!env.CT_USERNAME || !env.CT_PASSWORD) throw new Error(`${table}: no CellarTracker login (CT_USERNAME/CT_PASSWORD secrets)`);
+  const q = new URLSearchParams({ User: env.CT_USERNAME, Password: env.CT_PASSWORD, Format: "csv", ...params });
+  let r;
+  try {
+    r = await fetch("https://www.cellartracker.com/xlquery.asp?" + q.toString(), { redirect: "manual", headers: { "User-Agent": "Mozilla/5.0 (home-sync)" } });
+  } catch (e) { throw new Error(`${table}: ${e.name || "network error"}`); }
+  if (r.status >= 300 && r.status < 400) throw new Error(`${table}: redirected (HTTP ${r.status})`);
+  if (!r.ok) throw new Error(`${table}: HTTP ${r.status}`);
+  const bytes = new Uint8Array(await r.arrayBuffer());
+  const ctype = (r.headers.get("content-type") || "").toLowerCase();
+  let text;
+  if (ctype.includes("utf-8")) text = new TextDecoder("utf-8").decode(bytes);
+  else text = decodeCp1252(bytes);
+  text = text.replace(/^﻿/, "");
+  if (text.trimStart().startsWith("<")) throw new Error(`${table}: CellarTracker returned a web page, check the saved login`);
+  return text.replace(/\r\n/g, "\n");
+}
+
+/** Latest CellarTracker CSVs live in KV as ct:<Table> = {at, text}. */
+export async function ctGet(env, name) {
+  const v = await env.STATE.get(`ct:${name}`, "json");
+  if (!v) return null;
+  return { ...v, ageH: (Date.now() - Date.parse(v.at)) / 3600000 };
+}

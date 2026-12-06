@@ -22,6 +22,11 @@ const DBS = {
     rows: [page("m1", { Title: T("Michael Clayton"), Status: S("Watchlist"), "External ID": R(""), "Letterboxd URL": U(null), "Watch Date": D(null), Rating: N(null), Year: N(2007), Genre: S("Thriller") })] },
   [NOTION.JOURNAL_DB]: { rows: [page("j1", { Name: T(""), Date: D(null), Type: S("Daily") })] },
   [NOTION.INBOX_DB]: { rows: [] },
+  [NOTION.MEAL_DB]: { schema: { Home: { type: "multi_select", multi_select: { options: [{ name: "A" }, { name: "B" }] } }, Meal: sel("Breakfast", "Lunch", "Dinner"), Restaurant: { type: "relation", relation: { database_id: NOTION.RESTAURANTS_DB } } },
+    rows: [page("mp1", { Name: T("Dinner · x"), Date: D(soon), Meal: S("Dinner"), Home: { type: "multi_select", multi_select: [] }, Notes: R(""), Restaurant: { type: "relation", relation: [] }, Archived: { type: "checkbox", checkbox: false } })] },
+  [NOTION.CALENDAR_DB]: { rows: [page("e1", { Name: T("Dinner with Sam"), Date: D(soon + "T19:00:00.000-05:00"), Status: S("On Calendar"), "All Day": { type: "checkbox", checkbox: false } })] },
+  [NOTION.READING_DB]: { rows: [page("r1", { Title: T("Dune"), Author: R("Frank Herbert"), Status: S("Finished"), Rating: N(5), "Page Count": N(687), "Date Finished": D(new Date().toISOString().slice(0, 10)) })] },
+  [NOTION.BUY_DB]: { rows: [page("c1", { Name: T("Lamp"), Price: N(12.5) })] },
   [NOTION.RESTAURANTS_DB]: { rows: [page("re1", { Name: T("Alo"), City: R("Toronto"), Status: S("Wishlist"), Cuisine: S("French"), "What to order": R("tasting menu") })] },
 };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json" } });
@@ -43,19 +48,21 @@ globalThis.fetch = async (url, init = {}) => {
     return json({ id: "t1" });
   }
   if (u.host === "letterboxd.com") return new Response(p.endsWith("/rss/") ? rss : `<li data-target-link="/film/arrival/" data-item-name="Arrival (2016)"></li>`, { status: 200 });
+  if (u.host === "api.github.com") return json({ id: "g", files: {} });
   if (u.host === "apis.justwatch.com") return json({ data: { popularTitles: { edges: [] } } });
   throw new Error("unexpected fetch " + url);
 };
 const kv = new Map();
 const env = {
-  NOTION_TOKEN: "x", TODOIST_TOKEN: "x", SETUP_KEY: "k", INTERVIEW_TOKEN: "i", LIVE_JOBS: "",
+  NOTION_TOKEN: "x", TODOIST_TOKEN: "x", GITHUB_GIST_TOKEN: "x", SETUP_KEY: "k", INTERVIEW_TOKEN: "i", LIVE_JOBS: "",
   STATE: { get: async (k, t) => (kv.has(k) ? (t === "json" ? JSON.parse(kv.get(k)) : kv.get(k)) : null), put: async (k, v) => kv.set(k, v) },
 };
 kv.set("state:shopping", JSON.stringify({ watermark: "2026-01-01T00:00:00Z", map: {}, dropped: [] }));
 const w = (await import("../src/index.js")).default;
 let failed = 0;
 const st0 = await (await w.fetch(new Request("https://x/status?key=k"), env)).json();
-for (const j of Object.keys(st0.jobs)) {
+const WINE = ["wine-cellar", "wine-quarter", "wine-charts", "wine-watch", "whisky-watch"]; // see wine_mock_test.js
+for (const j of Object.keys(st0.jobs).filter((n) => !WINE.includes(n))) {
   const t = await (await w.fetch(new Request(`https://x/run?job=${j}&key=k`), env)).text();
   const bad = /rc=1|ERROR/.test(t);
   if (bad) failed++;

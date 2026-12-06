@@ -20,7 +20,12 @@ SYNC_ENABLED = "1"
 LIVE_JOBS = ""
 
 # Secrets, set with `npx wrangler secret put NAME`, never stored here:
-# NOTION_TOKEN, TODOIST_TOKEN, SETUP_KEY, INTERVIEW_TOKEN
+# NOTION_TOKEN, TODOIST_TOKEN, SETUP_KEY, INTERVIEW_TOKEN,
+# GITHUB_GIST_TOKEN (chart jobs), CT_USERNAME and CT_PASSWORD (wine jobs)
+
+# On Workers Paid, give the shop scans CPU headroom (they mostly wait on the network).
+# [limits]
+# cpu_ms = 300000
 
 [observability]
 enabled = true

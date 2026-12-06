@@ -3,7 +3,8 @@
 // Jobs not listed in LIVE_JOBS run in preview: they read everything and log what
 // they would write, but write nothing. Start in preview, read the logs, then go live.
 //
-// Bindings: KV STATE; secrets NOTION_TOKEN, TODOIST_TOKEN, SETUP_KEY, INTERVIEW_TOKEN;
+// Bindings: KV STATE; secrets NOTION_TOKEN, TODOIST_TOKEN, SETUP_KEY, INTERVIEW_TOKEN,
+// GITHUB_GIST_TOKEN (chart jobs), CT_USERNAME and CT_PASSWORD (CellarTracker jobs);
 // text vars LIVE_JOBS (comma list, or "all"), SYNC_ENABLED ("1" to run on schedule).
 //
 // Routes (all need ?key=SETUP_KEY):
@@ -22,6 +23,15 @@ import * as tripDining from "./jobs/trip_dining.js";
 import * as journalAutotitle from "./jobs/journal_autotitle.js";
 import * as letterboxd from "./jobs/letterboxd.js";
 import * as interview from "./jobs/evening_interview.js";
+import * as yearlyGoals from "./jobs/yearly_goals.js";
+import * as weeklyDigest from "./jobs/weekly_digest.js";
+import * as mediaCharts from "./jobs/media_charts.js";
+import * as mealPlan from "./jobs/meal_plan.js";
+import * as wineCellar from "./jobs/wine_cellar.js";
+import * as wineQuarter from "./jobs/wine_quarter.js";
+import * as wineCharts from "./jobs/wine_charts.js";
+import * as wineWatch from "./jobs/wine_watch.js";
+import * as whiskyWatch from "./jobs/whisky_watch.js";
 
 const MODULES = {
   "journal-autotitle": journalAutotitle,
@@ -29,6 +39,15 @@ const MODULES = {
   "pantry-categorizer": pantry,
   "shopping": shopping,
   "trip-dining": tripDining,
+  "yearly-goals": yearlyGoals,
+  "weekly-digest": weeklyDigest,
+  "media-charts": mediaCharts,
+  "meal-plan": mealPlan,
+  "wine-cellar": wineCellar,
+  "wine-quarter": wineQuarter,
+  "wine-charts": wineCharts,
+  "wine-watch": wineWatch,
+  "whisky-watch": whiskyWatch,
 };
 // A job runs on the cron only if config.js SCHEDULE lists it; /run works for all of them.
 const JOBS = Object.fromEntries(Object.entries(MODULES).map(([name, mod]) => [name, { mod, ...(SCHEDULE[name] || { times: [] }) }]));
