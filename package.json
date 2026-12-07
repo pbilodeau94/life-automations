@@ -1,0 +1,20 @@
+{
+  "name": "notion-automation-kit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rule-based automations around Notion: Todoist sync, weekly planning, feeds, CSV imports, journaling, digests and dashboards. Runs on Cloudflare Workers or as a scheduled task.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node test/run.js",
+    "check": "node tools/check.js",
+    "list": "node runtime/node.js list",
+    "due": "node runtime/node.js due",
+    "job": "node runtime/node.js run",
+    "serve": "node runtime/node.js serve",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev --test-scheduled"
+  },
+  "engines": { "node": ">=20" },
+  "devDependencies": { "wrangler": "^4" }
+}

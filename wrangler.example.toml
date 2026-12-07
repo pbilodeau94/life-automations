@@ -1,0 +1,25 @@
+# Copy to wrangler.toml (gitignored) and fill in the KV namespace id.
+name = "notion-automation-kit"
+main = "runtime/cloudflare.js"
+compatibility_date = "2026-11-30"
+workers_dev = true
+
+# One cron drives every job; each job's own schedule is in config.js.
+[triggers]
+crons = ["*/5 * * * *"]
+
+# npx wrangler kv namespace create STATE   -> paste the id it prints
+[[kv_namespaces]]
+binding = "STATE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+# "0" pauses every scheduled job.
+SYNC_ENABLED = "1"
+# Jobs allowed to write, comma separated, or "all". Others run in preview. (live: true in config.js also works.)
+LIVE_JOBS = ""
+
+# Secrets: `npx wrangler secret put NAME`, never in this file. See .env.example for the list.
+
+[observability]
+enabled = true

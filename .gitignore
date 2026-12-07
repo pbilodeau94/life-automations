@@ -3,9 +3,7 @@ wrangler.toml
 .wrangler/
 .dev.vars
 .env
-dist/
+.state/
 build/
 *.shortcut
 .DS_Store
-
-.state/

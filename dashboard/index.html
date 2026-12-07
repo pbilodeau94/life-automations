@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard</title>
+<!-- Charts for the `stats` recipe. Host this file anywhere (GitHub Pages, a gist viewer,
+     your worker) and open it with ?data=<raw URL of the gist's data.json>, then embed that
+     link in Notion with /embed. With no ?data it shows sample-data.json. -->
+<style>
+  :root { --bg: #fff; --fg: #1f2328; --muted: #6b7280; --bar: #3b6fd8; --grid: #e5e7eb; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #191919; --fg: #e6e6e6; --muted: #9ca3af; --bar: #7aa2f7; --grid: #2f2f2f; } }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 4px; } .updated { color: var(--muted); font-size: 12px; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+  .card h2 { font-size: 14px; margin: 0 0 8px; font-weight: 600; } .card .total { color: var(--muted); font-weight: 400; }
+  .row { display: grid; grid-template-columns: 110px 1fr 44px; align-items: center; gap: 8px; margin: 3px 0; }
+  .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+  .track { background: var(--grid); border-radius: 3px; height: 14px; } .fill { background: var(--bar); height: 14px; border-radius: 3px; }
+  .value { text-align: right; font-variant-numeric: tabular-nums; }
+  .cols { display: flex; align-items: flex-end; gap: 3px; height: 140px; border-bottom: 1px solid var(--grid); }
+  .col { flex: 1; background: var(--bar); border-radius: 2px 2px 0 0; min-height: 1px; }
+  .axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; margin-top: 4px; }
+  .err { color: #b42318; }
+</style>
+</head>
+<body>
+<h1 id="title">Dashboard</h1>
+<div class="updated" id="updated"></div>
+<div class="grid" id="grid"></div>
+<script>
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function bars(c) {
+  const max = Math.max(1, ...c.data.map((d) => d.value));
+  return c.data.map((d) => `<div class="row" title="${esc(d.label)}: ${d.value}"><span class="label">${esc(d.label)}</span><span class="track"><span class="fill" style="display:block;width:${(100 * d.value) / max}%"></span></span><span class="value">${d.value}</span></div>`).join("");
+}
+function time(c) {
+  const max = Math.max(1, ...c.data.map((d) => d.value));
+  const cols = c.data.map((d) => `<div class="col" style="height:${(100 * d.value) / max}%" title="${esc(d.label)}: ${d.value}"></div>`).join("");
+  const first = c.data[0] ? c.data[0].label : "", last = c.data.length ? c.data[c.data.length - 1].label : "";
+  return `<div class="cols">${cols}</div><div class="axis"><span>${esc(first)}</span><span>max ${max}</span><span>${esc(last)}</span></div>`;
+}
+(async () => {
+  const src = new URLSearchParams(location.search).get("data") || "sample-data.json";
+  try {
+    const d = await (await fetch(src, { cache: "no-store" })).json();
+    document.getElementById("title").textContent = d.title || "Dashboard";
+    document.title = d.title || "Dashboard";
+    document.getElementById("updated").textContent = d.updated ? "Updated " + new Date(d.updated).toLocaleString() : "";
+    document.getElementById("grid").innerHTML = (d.charts || []).map((c) => `<div class="card"><h2>${esc(c.name)} <span class="total">${c.total ?? ""}</span></h2>${c.data.length ? (c.kind === "time" ? time(c) : bars(c)) : "<div class='label'>No data yet</div>"}</div>`).join("");
+  } catch (e) { document.getElementById("grid").innerHTML = `<p class="err">Could not load ${esc(src)}: ${esc(e.message)}</p>`; }
+})();
+</script>
+</body>
+</html>

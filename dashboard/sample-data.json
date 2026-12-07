@@ -1,0 +1,4 @@
+{"title":"Books and movies","updated":"2026-12-01T12:00:00Z","charts":[
+{"name":"Books per month","kind":"time","total":24,"data":[{"label":"2026-01","value":2},{"label":"2026-02","value":3},{"label":"2026-03","value":1},{"label":"2026-04","value":2},{"label":"2026-05","value":4},{"label":"2026-06","value":2},{"label":"2026-07","value":3},{"label":"2026-08","value":1},{"label":"2026-09","value":2},{"label":"2026-10","value":2},{"label":"2026-11","value":2}]},
+{"name":"Movies by genre","kind":"bars","total":61,"data":[{"label":"Drama","value":18},{"label":"Comedy","value":12},{"label":"Thriller","value":10},{"label":"Sci-Fi","value":9},{"label":"Documentary","value":7},{"label":"Horror","value":5}]},
+{"name":"Workouts by type","kind":"bars","total":142,"data":[{"label":"Lift","value":61},{"label":"Ride","value":54},{"label":"Run","value":27}]}]}
